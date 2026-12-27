@@ -119,8 +119,10 @@ export function App() {
     ),
   ].slice(0, 50);
 
+  const visibleNav = navItems.filter((item) => item.allowed);
+
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111318]">
+    <div className="min-h-screen bg-[#F8F9FA] pb-24 text-[#111318] md:pb-8">
       <Toaster position="bottom-right" richColors />
 
       {/* Top Precision Bar */}
@@ -168,30 +170,28 @@ export function App() {
           </div>
         </div>
 
-        {/* Navigation strip */}
-        <div className="border-t border-[#E2E5EC] bg-[#F8F9FA]">
+        {/* Desktop Navigation strip */}
+        <div className="hidden border-t border-[#E2E5EC] bg-[#F8F9FA] md:block">
           <nav className="mx-auto flex max-w-7xl overflow-x-auto px-4 sm:px-6">
-            {navItems
-              .filter((item) => item.allowed)
-              .map((item) => {
-                const Icon = item.icon;
-                const active = effectiveTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition-[color,border-color] duration-150 ${
-                      active
-                        ? 'border-[#13294B] text-[#13294B]'
-                        : 'border-transparent text-[#575A63] hover:text-[#111318]'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" strokeWidth={1.75} />
-                    {item.label}
-                  </button>
-                );
-              })}
+            {visibleNav.map((item) => {
+              const Icon = item.icon;
+              const active = effectiveTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-[color,border-color] duration-150 ${
+                    active
+                      ? 'border-[#13294B] text-[#13294B]'
+                      : 'border-transparent text-[#575A63] hover:text-[#111318]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
         </div>
       </header>
@@ -209,6 +209,41 @@ export function App() {
           <SettingsAndStaffView event={eventQuery.data.event} currentStaffId={user.id} />
         )}
       </main>
+
+      {/* Mobile-First Bottom Tab Navigation */}
+      <nav
+        aria-label="Navigation comité mobile"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E2E5EC] bg-white/98 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        <div
+          className="grid"
+          style={{ gridTemplateColumns: `repeat(${visibleNav.length}, minmax(0, 1fr))` }}
+        >
+          {visibleNav.map((item) => {
+            const Icon = item.icon;
+            const active = effectiveTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(item.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 ${
+                  active ? 'text-[#13294B]' : 'text-[#6B7280]'
+                }`}
+              >
+                {active && <span className="absolute top-0 inset-x-2 h-0.5 bg-[#13294B]" />}
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.75} />
+                <span className={`truncate text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>
+                  {item.label.split(' ')[0]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Live Alerts Drawer */}
       {drawerOpen && (

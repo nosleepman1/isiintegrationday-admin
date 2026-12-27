@@ -56,11 +56,14 @@ export function fetchPayments(params: { method?: string; status?: string; search
   return apiRequest(`/api/v1/admin/payments?${qs.toString()}`, z.object({ payments: z.array(PaymentSchema) }));
 }
 
-export function approveWavePayment(id: string) {
+export function approveWavePayment(id: string, waveTransactionId?: string) {
   return apiRequest(
     `/api/v1/admin/payments/${id}/approve`,
     z.object({ payment: PaymentSchema, ticket: TicketSchema }),
-    { method: 'POST' },
+    {
+      method: 'POST',
+      body: JSON.stringify({ waveTransactionId: waveTransactionId?.trim() ?? '' }),
+    },
   );
 }
 
