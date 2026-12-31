@@ -129,9 +129,11 @@ export function App() {
       <header className="sticky top-0 z-30 border-b border-[#E2E5EC] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="bg-[#13294B] px-2 py-1 font-mono text-[11px] font-semibold tracking-wider text-white uppercase">
-              ISI-KM
-            </span>
+            <img
+              src="/isi-logo.png"
+              alt="Groupe ISI"
+              className="h-9 w-9 shrink-0 rounded-lg object-contain"
+            />
             <div className="hidden sm:block">
               <p className="text-xs font-semibold text-[#111318]">Console Comité 2026</p>
               <p className="font-mono text-[10px] text-[#575A63]">
