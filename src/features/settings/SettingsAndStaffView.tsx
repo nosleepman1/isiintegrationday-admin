@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Save, Search, UserCheck, UserX } from 'lucide-react';
+import { MessageCircle, Plus, QrCode, RefreshCw, Save, Search, UserCheck, UserX } from 'lucide-react';
 import { toast } from 'sonner';
 import {
+  connectWhatsAppQR,
   createStaffMember,
   fetchParticipants,
   fetchStaffList,
+  fetchWhatsAppStatus,
   toggleStaffActive,
   updateEventSettings,
 } from '@/shared/api/admin.api';
@@ -218,11 +220,33 @@ export function SettingsAndStaffView({ event, currentStaffId }: SettingsAndStaff
   const [newPhone, setNewPhone] = useState('');
   const [newRole, setNewRole] = useState<Role>('TREASURER');
   const [newPass, setNewPass] = useState('');
+  const [waQR, setWaQR] = useState<{ qrBase64?: string; pairingCode?: string } | null>(null);
 
   const { data: staffData } = useQuery({
     queryKey: ['admin-staff'],
     queryFn: fetchStaffList,
     staleTime: 30_000,
+  });
+
+  const waStatusQuery = useQuery({
+    queryKey: ['admin-whatsapp-status'],
+    queryFn: fetchWhatsAppStatus,
+    staleTime: 15_000,
+  });
+
+  const waConnectMut = useMutation({
+    mutationFn: connectWhatsAppQR,
+    onSuccess: (res) => {
+      if (res.connected) {
+        setWaQR(null);
+        toast.success('WhatsApp déjà connecté !');
+      } else {
+        setWaQR({ qrBase64: res.qrBase64, pairingCode: res.pairingCode });
+        toast.info('Scannez le QR Code depuis WhatsApp > Appareils connectés');
+      }
+      void queryClient.invalidateQueries({ queryKey: ['admin-whatsapp-status'] });
+    },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   const saveSettingsMut = useMutation({
@@ -273,6 +297,73 @@ export function SettingsAndStaffView({ event, currentStaffId }: SettingsAndStaff
         <h2 className="mt-0.5 text-2xl font-semibold text-[#111318]">
           Paramètres de l&apos;événement & Équipe Comité
         </h2>
+      </div>
+
+      {/* WhatsApp OTP Gateway (Evolution API) */}
+      <div className="rounded-2xl border border-[#E2E5EC] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="flex items-center gap-2 text-xs font-bold text-[#041F4E] uppercase">
+              <MessageCircle className="h-4 w-4 text-[#047857]" />
+              Passerelle WhatsApp OTP (Evolution API)
+            </h3>
+            <p className="mt-1 text-xs text-[#575A63]">
+              Envoi des codes de vérification à 6 chiffres et confirmations automatiques de billets.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                waStatusQuery.data?.connected
+                  ? 'bg-[#ECFDF5] text-[#047857]'
+                  : 'bg-[#FEF2F2] text-[#B91C1C]'
+              }`}
+            >
+              {waStatusQuery.data?.connected
+                ? `Connecté (${waStatusQuery.data.instance})`
+                : waStatusQuery.data?.configured
+                  ? `Déconnecté (${waStatusQuery.data.state})`
+                  : 'Non configuré'}
+            </span>
+            <button
+              type="button"
+              onClick={() => void waStatusQuery.refetch()}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D4D8E0] px-3 text-xs font-semibold text-[#111318] hover:border-[#041F4E]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Actualiser
+            </button>
+          </div>
+        </div>
+
+        {waStatusQuery.data?.configured && !waStatusQuery.data.connected && (
+          <div className="mt-4 border-t border-[#E2E5EC] pt-4">
+            <button
+              type="button"
+              disabled={waConnectMut.isPending}
+              onClick={() => waConnectMut.mutate()}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#041F4E] px-4 text-xs font-bold text-white hover:bg-[#1863DC] disabled:opacity-60"
+            >
+              <QrCode className="h-4 w-4" />
+              {waConnectMut.isPending ? 'Génération du QR...' : 'Afficher le QR Code WhatsApp'}
+            </button>
+
+            {waQR?.qrBase64 && (
+              <div className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-[#E2E5EC] bg-[#F8FAFC] p-4">
+                <img
+                  src={waQR.qrBase64}
+                  alt="QR Code WhatsApp"
+                  className="h-56 w-56 rounded-lg border border-[#D4D8E0] bg-white p-2"
+                />
+                {waQR.pairingCode && (
+                  <p className="text-xs font-bold text-[#041F4E]">
+                    Code de jumelage : <span className="tracking-widest">{waQR.pairingCode}</span>
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Event Config */}

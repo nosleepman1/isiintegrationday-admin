@@ -35,7 +35,7 @@ export function buildWhatsAppTicketLink(
 ): string {
   const digits = phone.replace(/\D/g, '');
   const base = studentPortalUrl.replace(/\/$/, '');
-  const directUrl = `${base}/mon-billet?phone=${encodeURIComponent(phone)}&code=${encodeURIComponent(ticketCode)}`;
-  const msg = `Bonjour ${studentName}, votre paiement pour la Journée d'Intégration ISI Keur Massar 2026 est confirmé ! Code billet : ${ticketCode}. Ouvrez votre E-Billet QR ici : ${directUrl}`;
+  const directUrl = `${base}/mon-billet`;
+  const msg = `Bonjour ${studentName}, votre paiement pour la Journée d'Intégration ISI Keur Massar 2026 est confirmé ! Code billet : ${ticketCode}. Ouvrez votre E-Billet QR ici : ${directUrl} (vérification par code WhatsApp à 6 chiffres).`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }

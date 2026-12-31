@@ -162,3 +162,29 @@ export function toggleStaffActive(id: string, active: boolean) {
     body: JSON.stringify({ active }),
   });
 }
+
+export function fetchWhatsAppStatus() {
+  return apiRequest(
+    '/api/v1/admin/whatsapp/status',
+    z.object({
+      configured: z.boolean(),
+      instance: z.string(),
+      state: z.string(),
+      connected: z.boolean(),
+    }),
+  );
+}
+
+export function connectWhatsAppQR() {
+  return apiRequest(
+    '/api/v1/admin/whatsapp/connect',
+    z.object({
+      instance: z.string(),
+      state: z.string(),
+      connected: z.boolean(),
+      qrBase64: z.string().optional(),
+      pairingCode: z.string().optional(),
+    }),
+    { method: 'POST' },
+  );
+}
