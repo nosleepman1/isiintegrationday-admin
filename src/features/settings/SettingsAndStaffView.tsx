@@ -418,38 +418,35 @@ export function SettingsAndStaffView({ event, currentStaffId }: SettingsAndStaff
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1 block font-mono text-[10px] text-[#575A63] uppercase">
-              Tarif ticket (FCFA)
+            <label className="mb-1 block text-[10px] font-bold text-[#575A63] uppercase">
+              Cotisation L1 (FCFA)
             </label>
-            <div className="flex gap-1.5">
-              <input
-                type="number"
-                required
-                min={500}
-                value={form.ticketPrice}
-                onChange={(e) => setForm({ ...form, ticketPrice: Number(e.target.value) })}
-                className="h-10 flex-1 border border-[#D4D8E0] px-3 font-mono text-sm font-semibold"
-              />
-              <button
-                type="button"
-                onClick={() => setForm({ ...form, ticketPrice: 6500 })}
-                className="border border-[#D4D8E0] px-2 font-mono text-[11px] hover:border-[#13294B]"
-              >
-                6500
-              </button>
-              <button
-                type="button"
-                onClick={() => setForm({ ...form, ticketPrice: 7000 })}
-                className="border border-[#D4D8E0] px-2 font-mono text-[11px] hover:border-[#13294B]"
-              >
-                7000
-              </button>
-            </div>
+            <input
+              type="number"
+              required
+              min={500}
+              value={form.l1TicketPrice}
+              onChange={(e) => setForm({ ...form, l1TicketPrice: Number(e.target.value) })}
+              className="h-11 w-full rounded-xl border border-[#D4D8E0] px-3 text-base font-bold tabular-nums sm:h-10 sm:text-sm"
+            />
           </div>
           <div>
-            <label className="mb-1 block font-mono text-[10px] text-[#575A63] uppercase">
+            <label className="mb-1 block text-[10px] font-bold text-[#575A63] uppercase">
+              Cotisation L2 → Master 2 (FCFA)
+            </label>
+            <input
+              type="number"
+              required
+              min={500}
+              value={form.ticketPrice}
+              onChange={(e) => setForm({ ...form, ticketPrice: Number(e.target.value) })}
+              className="h-11 w-full rounded-xl border border-[#D4D8E0] px-3 text-base font-bold tabular-nums sm:h-10 sm:text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[10px] font-bold text-[#575A63] uppercase">
               Objectif participants
             </label>
             <input
@@ -458,16 +455,16 @@ export function SettingsAndStaffView({ event, currentStaffId }: SettingsAndStaff
               min={10}
               value={form.targetParticipants}
               onChange={(e) => setForm({ ...form, targetParticipants: Number(e.target.value) })}
-              className="h-10 w-full border border-[#D4D8E0] px-3 font-mono text-sm"
+              className="h-11 w-full rounded-xl border border-[#D4D8E0] px-3 text-base tabular-nums sm:h-10 sm:text-sm"
             />
           </div>
           <div className="flex items-end">
-            <label className="flex h-10 w-full cursor-pointer items-center gap-2.5 border border-[#D4D8E0] px-3 text-xs font-medium">
+            <label className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#D4D8E0] px-3 text-xs font-semibold sm:h-10">
               <input
                 type="checkbox"
                 checked={form.ticketingEnabled}
                 onChange={(e) => setForm({ ...form, ticketingEnabled: e.target.checked })}
-                className="h-4 w-4 accent-[#13294B]"
+                className="h-4 w-4 accent-[#041F4E]"
               />
               Billetterie Wave ouverte
             </label>

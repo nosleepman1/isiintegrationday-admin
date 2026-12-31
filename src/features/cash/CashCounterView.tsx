@@ -14,10 +14,11 @@ import {
   formatDateTime,
   formatFCFA,
 } from '@/shared/lib/format';
-import type {
-  EventSettings,
-  ParticipantOverview,
-  Ticket,
+import {
+  getPriceForLevel,
+  type EventSettings,
+  type ParticipantOverview,
+  type Ticket,
 } from '@/shared/schemas/admin.schema';
 
 interface CashCounterViewProps {
@@ -33,15 +34,20 @@ export function CashCounterView({ event }: CashCounterViewProps) {
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
   const [classCode, setClassCode] = useState(event.classes[0]?.code ?? '');
-  const [amount, setAmount] = useState(String(event.ticketPrice));
+  const [amount, setAmount] = useState(
+    String(getPriceForLevel(event, event.classes[0]?.level)),
+  );
   const [note, setNote] = useState('');
 
   const [issuedTicket, setIssuedTicket] = useState<Ticket | null>(null);
   const [issuedQR, setIssuedQR] = useState('');
 
   useEffect(() => {
-    setAmount(String(event.ticketPrice));
-  }, [event.ticketPrice]);
+    const activeLevel = selectedExisting
+      ? selectedExisting.level
+      : event.classes.find((c) => c.code === classCode)?.level;
+    setAmount(String(getPriceForLevel(event, activeLevel)));
+  }, [event, classCode, selectedExisting]);
 
   useEffect(() => {
     if (!issuedTicket) {
