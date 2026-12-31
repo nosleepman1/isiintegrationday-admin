@@ -9,6 +9,14 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100dvh;
   }
 
   h1, h2 {

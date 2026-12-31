@@ -162,7 +162,7 @@ export function DashboardView() {
           {stats.byClass.length > 0 && (
             <div className="mt-6 border-t border-[#E2E5EC] pt-4">
               <p className="mb-2 font-mono text-[11px] text-[#575A63] uppercase">Détail par filière</p>
-              <div className="max-h-56 overflow-y-auto">
+              <div className="lg:max-h-56 lg:overflow-y-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E2E5EC] font-mono text-[10px] text-[#575A63] uppercase">

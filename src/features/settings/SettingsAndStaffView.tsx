@@ -36,42 +36,98 @@ export function ParticipantsDirectoryView() {
         </h2>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <div className="relative min-w-60 flex-1">
+      <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+        <div className="relative sm:min-w-60 sm:flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#575A63]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Nom, téléphone, code inscription ou code billet..."
-            className="h-10 w-full border border-[#D4D8E0] bg-white pr-3 pl-9 text-sm outline-none focus:border-[#13294B]"
+            className="h-12 w-full rounded-xl border border-[#D4D8E0] bg-white pr-3 pl-9 text-base outline-none focus:border-[#041F4E] sm:h-10 sm:text-sm"
           />
         </div>
-        <select
-          value={level}
-          onChange={(e) => setLevel(e.target.value)}
-          className="h-10 border border-[#D4D8E0] bg-white px-3 text-xs outline-none"
-        >
-          <option value="">Tous les niveaux</option>
-          <option value="L1">L1</option>
-          <option value="L2">L2</option>
-          <option value="L3">L3</option>
-          <option value="Master">Master</option>
-        </select>
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="h-10 border border-[#D4D8E0] bg-white px-3 text-xs outline-none"
-        >
-          <option value="">Tous les statuts</option>
-          <option value="CONFIRMED">Billet confirmé</option>
-          <option value="PENDING_WAVE">Wave en attente</option>
-          <option value="INTERESTED_ONLY">J&apos;y serai uniquement</option>
-          <option value="CHECKED_IN">Déjà scanné</option>
-        </select>
+        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
+          <select
+            value={level}
+            onChange={(e) => setLevel(e.target.value)}
+            className="h-12 rounded-xl border border-[#D4D8E0] bg-white px-3 text-base outline-none sm:h-10 sm:text-xs"
+          >
+            <option value="">Tous niveaux</option>
+            <option value="L1">L1</option>
+            <option value="L2">L2</option>
+            <option value="L3">L3</option>
+            <option value="Master">Master</option>
+          </select>
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="h-12 rounded-xl border border-[#D4D8E0] bg-white px-3 text-base outline-none sm:h-10 sm:text-xs"
+          >
+            <option value="">Tous statuts</option>
+            <option value="CONFIRMED">Billet confirmé</option>
+            <option value="PENDING_WAVE">Wave en attente</option>
+            <option value="INTERESTED_ONLY">J&apos;y serai seul</option>
+            <option value="CHECKED_IN">Déjà scanné</option>
+          </select>
+        </div>
       </div>
 
-      <div className="overflow-x-auto border border-[#E2E5EC] bg-white">
+      {/* Mobile Cards — Zero horizontal scroll on phones */}
+      <div className="space-y-3 md:hidden">
+        {isLoading ? (
+          <div className="rounded-xl border border-[#E2E5EC] bg-white p-6 text-center text-xs text-[#575A63]">
+            Chargement...
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="rounded-xl border border-[#E2E5EC] bg-white p-6 text-center text-xs text-[#575A63]">
+            Aucun étudiant ne correspond aux filtres.
+          </div>
+        ) : (
+          rows.map((p) => (
+            <div key={p.id} className="rounded-xl border border-[#E2E5EC] bg-white p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-[#111318]">
+                    {p.firstName} {p.lastName}
+                  </p>
+                  <p className="text-xs font-medium text-[#575A63]">
+                    {p.classLabel} · {p.phone}
+                  </p>
+                </div>
+                {p.ticketCode ? (
+                  <span
+                    className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold ${
+                      p.ticketStatus === 'USED'
+                        ? 'bg-[#FFFBEB] text-[#B45309]'
+                        : 'bg-[#ECFDF5] text-[#047857]'
+                    }`}
+                  >
+                    {p.ticketCode}
+                  </span>
+                ) : (
+                  <span className="shrink-0 rounded-lg bg-[#F4F4F1] px-2 py-1 text-[10px] font-semibold text-[#575A63]">
+                    Sans billet
+                  </span>
+                )}
+              </div>
+              <div className="mt-2.5 flex items-center justify-between border-t border-[#F0F2F5] pt-2 text-[11px]">
+                <span className="font-semibold text-[#047857] tabular-nums">
+                  {p.amountPaid > 0
+                    ? `${p.paymentMethod} · ${formatFCFA(p.amountPaid)}`
+                    : p.paymentStatus === 'PENDING'
+                      ? 'Wave en attente'
+                      : 'Non payé'}
+                </span>
+                <span className="text-[#575A63] tabular-nums">{formatDateTime(p.createdAt)}</span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Data Table */}
+      <div className="hidden overflow-x-auto rounded-2xl border border-[#E2E5EC] bg-white md:block">
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-b border-[#E2E5EC] bg-[#F8F9FA] font-mono text-[10px] text-[#575A63] uppercase">

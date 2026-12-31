@@ -28,6 +28,7 @@ export async function apiRequest<T>(
     ...init,
     credentials: 'include',
     headers: {
+      'X-Requested-With': 'ISI-Admin',
       ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...(init?.headers ?? {}),
     },

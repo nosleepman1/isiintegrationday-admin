@@ -148,7 +148,7 @@ export function CashCounterView({ event }: CashCounterViewProps) {
                 value={searchExisting}
                 onChange={(e) => setSearchExisting(e.target.value)}
                 placeholder="Tapez son nom ou numéro WhatsApp..."
-                className="h-10 w-full border border-[#D4D8E0] pr-3 pl-9 text-sm outline-none focus:border-[#13294B]"
+                className="h-12 w-full rounded-xl border border-[#D4D8E0] pr-3 pl-9 text-base outline-none focus:border-[#041F4E] sm:h-10 sm:text-sm"
               />
             </div>
 
@@ -200,46 +200,46 @@ export function CashCounterView({ event }: CashCounterViewProps) {
 
             {!selectedExisting && (
               <>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block font-mono text-[10px] text-[#575A63] uppercase">Prénom</label>
+                    <label className="mb-1 block text-[10px] font-bold text-[#575A63] uppercase">Prénom</label>
                     <input
                       type="text"
                       required
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      className="h-10 w-full border border-[#D4D8E0] px-3 text-sm outline-none focus:border-[#13294B]"
+                      className="h-12 w-full rounded-xl border border-[#D4D8E0] px-3 text-base outline-none focus:border-[#041F4E] sm:h-10 sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-mono text-[10px] text-[#575A63] uppercase">Nom</label>
+                    <label className="mb-1 block text-[10px] font-bold text-[#575A63] uppercase">Nom</label>
                     <input
                       type="text"
                       required
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      className="h-10 w-full border border-[#D4D8E0] px-3 text-sm outline-none focus:border-[#13294B]"
+                      className="h-12 w-full rounded-xl border border-[#D4D8E0] px-3 text-base outline-none focus:border-[#041F4E] sm:h-10 sm:text-sm"
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block font-mono text-[10px] text-[#575A63] uppercase">WhatsApp</label>
+                    <label className="mb-1 block text-[10px] font-bold text-[#575A63] uppercase">WhatsApp</label>
                     <input
                       type="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="77 123 45 67"
-                      className="h-10 w-full border border-[#D4D8E0] px-3 font-mono text-sm outline-none focus:border-[#13294B]"
+                      className="h-12 w-full rounded-xl border border-[#D4D8E0] px-3 text-base outline-none focus:border-[#041F4E] sm:h-10 sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-mono text-[10px] text-[#575A63] uppercase">Classe</label>
+                    <label className="mb-1 block text-[10px] font-bold text-[#575A63] uppercase">Classe</label>
                     <select
                       value={classCode}
                       onChange={(e) => setClassCode(e.target.value)}
-                      className="h-10 w-full border border-[#D4D8E0] bg-white px-2.5 text-sm outline-none focus:border-[#13294B]"
+                      className="h-12 w-full rounded-xl border border-[#D4D8E0] bg-white px-2.5 text-base outline-none focus:border-[#041F4E] sm:h-10 sm:text-sm"
                     >
                       {event.classes.map((c) => (
                         <option key={c.code} value={c.code}>
@@ -341,7 +341,7 @@ export function CashCounterView({ event }: CashCounterViewProps) {
             <h3 className="font-mono text-xs font-semibold tracking-[0.1em] text-[#111318] uppercase">
               Derniers encaissements présentiels (Cash)
             </h3>
-            <div className="mt-3 max-h-80 overflow-y-auto">
+            <div className="mt-3 lg:max-h-80 lg:overflow-y-auto">
               {(recentCash?.payments.length ?? 0) === 0 ? (
                 <p className="py-4 text-xs text-[#575A63]">Aucun encaissement cash enregistré.</p>
               ) : (

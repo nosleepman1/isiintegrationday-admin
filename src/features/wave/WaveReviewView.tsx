@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, ExternalLink, Phone, Search, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, ExternalLink, Phone, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   approveWavePayment,
@@ -20,6 +20,7 @@ export function WaveReviewView() {
   const [statusFilter, setStatusFilter] = useState<'PENDING' | 'APPROVED' | 'REJECTED' | ''>('PENDING');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [adminTxNote, setAdminTxNote] = useState('');
   const [rejectReason, setRejectReason] = useState('');
   const [lastApprovedTicket, setLastApprovedTicket] = useState<{
@@ -52,6 +53,7 @@ export function WaveReviewView() {
         code: res.ticket.ticketCode,
       });
       setAdminTxNote('');
+      setMobileDetailOpen(false);
       void queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-participants'] });
@@ -64,6 +66,7 @@ export function WaveReviewView() {
     onSuccess: () => {
       toast.info('Preuve Wave rejetée');
       setRejectReason('');
+      setMobileDetailOpen(false);
       void queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
     },
@@ -135,17 +138,21 @@ export function WaveReviewView() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Rechercher par numéro payeur, nom ou ID Wave..."
-          className="h-11 w-full border border-[#D4D8E0] bg-white pr-3 pl-9 text-sm outline-none focus:border-[#13294B]"
+          className="h-12 w-full rounded-xl border border-[#D4D8E0] bg-white pr-3 pl-9 text-base outline-none focus:border-[#041F4E] sm:h-11 sm:text-sm"
         />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Queue list */}
-        <div className="border border-[#E2E5EC] bg-white lg:col-span-5">
+        {/* Queue list — hidden on mobile when inspecting a specific receipt */}
+        <div
+          className={`overflow-hidden rounded-2xl border border-[#E2E5EC] bg-white lg:col-span-5 ${
+            mobileDetailOpen ? 'hidden lg:block' : 'block'
+          }`}
+        >
           {isLoading ? (
             <div className="space-y-2 p-4">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-16 animate-pulse bg-[#F1F3F6]" />
+                <div key={i} className="h-16 animate-pulse rounded-xl bg-[#F1F3F6]" />
               ))}
             </div>
           ) : payments.length === 0 ? (
@@ -160,7 +167,11 @@ export function WaveReviewView() {
                   <li key={p.id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(p.id)}
+                      onClick={() => {
+                        setSelectedId(p.id);
+                        setMobileDetailOpen(true);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                       className={`flex w-full items-start justify-between gap-3 p-4 text-left transition-[background-color] duration-150 ${
                         active ? 'bg-[#EEF2F7]' : 'hover:bg-[#F8F9FA]'
                       }`}
@@ -201,8 +212,20 @@ export function WaveReviewView() {
           )}
         </div>
 
-        {/* Inspection pane */}
-        <div className="border border-[#E2E5EC] bg-white p-5 sm:p-6 lg:col-span-7">
+        {/* Inspection pane — full-width on mobile with Back button */}
+        <div
+          className={`rounded-2xl border border-[#E2E5EC] bg-white p-5 sm:p-6 lg:col-span-7 ${
+            mobileDetailOpen ? 'block' : 'hidden lg:block'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setMobileDetailOpen(false)}
+            className="mb-4 inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#D4D8E0] bg-[#F8F9FA] px-3.5 text-xs font-bold text-[#041F4E] lg:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Retour à la liste des reçus
+          </button>
           {!selected ? (
             <div className="flex h-64 items-center justify-center text-sm text-[#575A63]">
               Sélectionnez une preuve Wave pour l&apos;inspecter.
@@ -280,7 +303,7 @@ export function WaveReviewView() {
                       value={adminTxNote}
                       onChange={(e) => setAdminTxNote(e.target.value.toUpperCase())}
                       placeholder="Ex. T2026... (facultatif)"
-                      className="h-11 w-full border border-[#D4D8E0] px-3 text-sm uppercase outline-none focus:border-[#13294B]"
+                      className="h-12 w-full rounded-xl border border-[#D4D8E0] px-3 text-base uppercase outline-none focus:border-[#041F4E] sm:h-11 sm:text-sm"
                     />
                   </div>
 
@@ -290,7 +313,7 @@ export function WaveReviewView() {
                     onClick={() =>
                       approveMut.mutate({ id: selected.id, txId: adminTxNote.trim() || undefined })
                     }
-                    className="flex min-h-12 w-full items-center justify-center gap-2 bg-[#047857] text-sm font-bold text-white transition-[transform,background-color] duration-150 hover:bg-[#065F46] active:scale-[0.98] disabled:opacity-60"
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#047857] text-sm font-bold text-white transition-[transform,background-color] duration-150 hover:bg-[#065F46] active:scale-[0.98] disabled:opacity-60"
                   >
                     <Check className="h-4 w-4" strokeWidth={2.2} />
                     {approveMut.isPending
@@ -304,7 +327,7 @@ export function WaveReviewView() {
                       value={rejectReason}
                       onChange={(e) => setRejectReason(e.target.value)}
                       placeholder="Motif de rejet (ex. capture illisible ou paiement non reçu)"
-                      className="h-11 flex-1 border border-[#D4D8E0] px-3 text-xs outline-none focus:border-[#B91C1C]"
+                      className="h-12 flex-1 rounded-xl border border-[#D4D8E0] px-3 text-base outline-none focus:border-[#B91C1C] sm:h-11 sm:text-xs"
                     />
                     <button
                       type="button"
@@ -315,7 +338,7 @@ export function WaveReviewView() {
                           reason: rejectReason || 'Capture non vérifiée dans l\'historique Wave',
                         })
                       }
-                      className="inline-flex h-11 items-center justify-center gap-1.5 border border-[#B91C1C] px-4 text-xs font-bold text-[#B91C1C] hover:bg-[#FEF2F2]"
+                      className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-[#B91C1C] px-4 text-xs font-bold text-[#B91C1C] hover:bg-[#FEF2F2] sm:h-11"
                     >
                       <X className="h-3.5 w-3.5" strokeWidth={2} />
                       Rejeter
