@@ -91,10 +91,10 @@ export function WaveReviewView() {
               key={st || 'ALL'}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`h-9 border px-3 text-xs font-semibold transition-[background-color,color] duration-150 ${
+              className={`min-h-10 rounded-xl border px-3.5 text-xs font-bold transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
                 statusFilter === st
-                  ? 'border-[#13294B] bg-[#13294B] text-white'
-                  : 'border-[#D4D8E0] bg-white text-[#3A3D45] hover:border-[#13294B]'
+                  ? 'border-[#041F4E] bg-[#041F4E] text-white'
+                  : 'border-[#D4D8E0] bg-white text-[#3A3D45] hover:border-[#041F4E]'
               }`}
             >
               {st === 'PENDING'

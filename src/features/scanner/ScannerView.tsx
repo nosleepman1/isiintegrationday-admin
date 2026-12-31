@@ -67,8 +67,10 @@ export function ScannerView() {
   const queryClient = useQueryClient();
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const scanLockedRef = useRef(false);
+  const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
   const [cameraActive, setCameraActive] = useState(false);
+  const [wakeLocked, setWakeLocked] = useState(false);
   const [manualInput, setManualInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeVerdict, setActiveVerdict] = useState<ScanResultState | null>(null);
@@ -117,6 +119,55 @@ export function ScannerView() {
       document.body.style.overflow = prev;
     };
   }, [activeVerdict]);
+
+  // Keep controller screen awake while camera is actively scanning tickets at the gate
+  useEffect(() => {
+    if (!cameraActive) {
+      if (wakeLockRef.current) {
+        void wakeLockRef.current.release().catch(() => {});
+        wakeLockRef.current = null;
+      }
+      setWakeLocked(false);
+      return;
+    }
+
+    let cancelled = false;
+    const acquireWakeLock = async () => {
+      try {
+        const nav = navigator as Navigator & {
+          wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+        };
+        if (!nav.wakeLock || cancelled) return;
+        const sentinel = await nav.wakeLock.request('screen');
+        if (cancelled) {
+          await sentinel.release();
+          return;
+        }
+        wakeLockRef.current = sentinel;
+        setWakeLocked(true);
+      } catch {
+        setWakeLocked(false);
+      }
+    };
+
+    void acquireWakeLock();
+    const onVis = () => {
+      if (document.visibilityState === 'visible') {
+        void acquireWakeLock();
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVis);
+      if (wakeLockRef.current) {
+        void wakeLockRef.current.release().catch(() => {});
+        wakeLockRef.current = null;
+      }
+      setWakeLocked(false);
+    };
+  }, [cameraActive]);
 
   useEffect(() => {
     return () => {
@@ -266,7 +317,14 @@ export function ScannerView() {
         {/* Camera + Manual Code */}
         <div className="space-y-4 rounded-2xl border border-[#E2E5EC] bg-white p-4 sm:p-5 lg:col-span-6">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold text-[#041F4E] uppercase">Caméra QR Code</h3>
+            <div>
+              <h3 className="text-xs font-bold text-[#041F4E] uppercase">Caméra QR Code</h3>
+              {wakeLocked && (
+                <span className="mt-0.5 inline-block text-[10px] font-semibold text-[#047857]">
+                  Écran maintenu allumé
+                </span>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => void toggleCamera()}

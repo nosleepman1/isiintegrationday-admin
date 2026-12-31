@@ -1,0 +1,56 @@
+{
+  "id": "/",
+  "name": "ISI 2026 — Comité & Scanner",
+  "short_name": "ISI Comité",
+  "description": "Console comité, validation Wave, guichet Cash et scanner QR Jour J — ISI Keur Massar 2026",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#041F4E",
+  "theme_color": "#041F4E",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scanner QR",
+      "short_name": "Scanner",
+      "description": "Ouvrir le scanner de billets Jour J",
+      "url": "/scanner",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Validation Wave",
+      "short_name": "Wave",
+      "description": "Vérifier les captures de paiement Wave",
+      "url": "/wave",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Guichet Cash",
+      "short_name": "Cash",
+      "description": "Encaisser en présentiel et doter un billet",
+      "url": "/guichet",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

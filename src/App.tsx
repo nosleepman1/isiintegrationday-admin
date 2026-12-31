@@ -13,20 +13,25 @@ import {
   BarChart3,
   Bell,
   CheckSquare,
+  Download,
   LogOut,
   MoreHorizontal,
   QrCode,
   Settings,
+  Share,
   Users,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import {
   fetchCurrentStaff,
+  fetchDashboardStats,
   fetchNotifications,
   fetchPublicEvent,
   logoutAdmin,
 } from '@/shared/api/admin.api';
+import { usePWA } from '@/features/pwa/usePWA';
 import { formatDateTime, formatRoleLabel } from '@/shared/lib/format';
 import type { Role, StaffUser } from '@/shared/schemas/admin.schema';
 import { LoginView } from '@/features/auth/LoginView';
@@ -57,6 +62,7 @@ export function App() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const pwa = usePWA();
 
   const [userOverride, setUserOverride] = useState<StaffUser | null | undefined>(undefined);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -114,6 +120,14 @@ export function App() {
     enabled: Boolean(user),
     staleTime: 30_000,
   });
+
+  const badgeStatsQuery = useQuery({
+    queryKey: ['admin-stats'],
+    queryFn: fetchDashboardStats,
+    enabled: Boolean(user) && user?.role !== 'SCANNER',
+    staleTime: 20_000,
+  });
+  const pendingWaveCount = badgeStatsQuery.data?.pendingWaveCount ?? 0;
 
   const logoutMut = useMutation({
     mutationFn: logoutAdmin,
@@ -191,18 +205,26 @@ export function App() {
       <ScrollToTop />
       <Toaster position="top-center" richColors />
 
-      {/* Top Precision Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E5EC] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <NavLink to={fallbackRoute} className="flex min-w-0 items-center gap-3">
+      {/* Live Offline Alert Bar (Critical for Jour J Scanner on 4G) */}
+      {!pwa.isOnline && (
+        <div className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-[#B91C1C] px-4 py-2 text-center text-xs font-bold text-white">
+          <WifiOff className="h-4 w-4 shrink-0" />
+          Hors connexion — Vérifiez la 4G/Wi-Fi pour scanner ou valider les paiements
+        </div>
+      )}
+
+      {/* Top Precision Bar with Standalone Safe Area */}
+      <header className="sticky top-0 z-30 border-b border-[#E2E5EC] bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 sm:py-3">
+          <NavLink to={fallbackRoute} className="flex min-w-0 items-center gap-2.5">
             <img
               src="/isi-logo.png"
               alt="Groupe ISI"
               className="h-9 w-9 shrink-0 rounded-lg object-contain"
             />
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-[#041F4E] sm:text-sm">
-                Console Comité 2026
+              <p className="truncate text-xs font-extrabold text-[#041F4E] sm:text-sm">
+                ISI Comité 2026
               </p>
               <p className="truncate text-[11px] font-medium text-[#575A63]">
                 {user.fullName} · {formatRoleLabel(user.role)}
@@ -210,7 +232,18 @@ export function App() {
             </div>
           </NavLink>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {pwa.canInstallAndroid && (
+              <button
+                type="button"
+                onClick={() => void pwa.promptInstall()}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#041F4E] px-3 text-xs font-bold text-white transition-[transform,background-color] duration-150 hover:bg-[#1863DC] active:scale-[0.96]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Installer</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -218,7 +251,7 @@ export function App() {
                 markAllRead();
               }}
               aria-label="Alertes temps réel"
-              className="relative inline-flex h-10 items-center gap-2 rounded-lg border border-[#D4D8E0] bg-white px-3 text-xs font-semibold text-[#111318] transition-[border-color] duration-150 hover:border-[#041F4E]"
+              className="relative inline-flex h-10 items-center gap-2 rounded-xl border border-[#D4D8E0] bg-white px-3 text-xs font-semibold text-[#111318] transition-[transform,border-color] duration-150 hover:border-[#041F4E] active:scale-[0.96]"
             >
               <Bell className="h-4 w-4 text-[#041F4E]" strokeWidth={1.85} />
               <span className="hidden sm:inline">Alertes</span>
@@ -233,13 +266,31 @@ export function App() {
               type="button"
               onClick={() => logoutMut.mutate()}
               aria-label="Déconnexion"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#D4D8E0] px-3 text-xs font-semibold text-[#575A63] transition-[border-color,color] duration-150 hover:border-[#111318] hover:text-[#111318]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#D4D8E0] px-3 text-xs font-semibold text-[#575A63] transition-[transform,border-color,color] duration-150 hover:border-[#111318] hover:text-[#111318] active:scale-[0.96]"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.85} />
               <span className="hidden sm:inline">Déconnexion</span>
             </button>
           </div>
         </div>
+
+        {/* Compact iOS Safari "Add to Home Screen" Guide */}
+        {pwa.showIOSHint && (
+          <div className="flex items-center justify-between gap-2 border-t border-[#E2E5EC] bg-[#EEF4FF] px-4 py-2 text-[11px] font-semibold text-[#041F4E] md:hidden">
+            <span className="flex items-center gap-1.5">
+              <Share className="h-3.5 w-3.5 shrink-0 text-[#1863DC]" />
+              Installer l&apos;app : <strong>Partager</strong> → <strong>Sur l&apos;écran d&apos;accueil</strong>
+            </span>
+            <button
+              type="button"
+              onClick={pwa.dismissHint}
+              aria-label="Fermer"
+              className="p-1 text-[#575A63]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Desktop Router Navigation strip */}
         <div className="hidden border-t border-[#E2E5EC] bg-[#F8F9FA] md:block">
@@ -260,6 +311,11 @@ export function App() {
                 >
                   <Icon className="h-4 w-4" strokeWidth={1.8} />
                   {item.label}
+                  {item.to === '/wave' && pendingWaveCount > 0 && (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B45309] px-1.5 text-[10px] font-bold text-white tabular-nums">
+                      {pendingWaveCount}
+                    </span>
+                  )}
                 </NavLink>
               );
             })}
@@ -342,7 +398,7 @@ export function App() {
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `relative flex min-h-15 flex-col items-center justify-center gap-1 px-1 transition-[color] duration-150 ${
+                    `relative flex min-h-15 flex-col items-center justify-center gap-1 px-1 transition-[transform,color] duration-150 active:scale-[0.94] ${
                       isActive ? 'text-[#041F4E]' : 'text-[#6B7280]'
                     }`
                   }
@@ -352,7 +408,14 @@ export function App() {
                       {isActive && (
                         <span className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-[#041F4E]" />
                       )}
-                      <Icon className="h-5 w-5" strokeWidth={isActive ? 2.2 : 1.75} />
+                      <span className="relative">
+                        <Icon className="h-5 w-5" strokeWidth={isActive ? 2.2 : 1.75} />
+                        {item.to === '/wave' && pendingWaveCount > 0 && (
+                          <span className="absolute -top-1.5 -right-2.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B45309] px-1 text-[9px] font-extrabold text-white tabular-nums">
+                            {pendingWaveCount > 9 ? '9+' : pendingWaveCount}
+                          </span>
+                        )}
+                      </span>
                       <span className={`text-[11px] leading-none ${isActive ? 'font-bold' : 'font-medium'}`}>
                         {item.shortLabel}
                       </span>
